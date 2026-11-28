@@ -22,6 +22,8 @@ A clean admin-dashboard starting point for SaaS products, built with **Next.js 1
 - **Auth-ready layout**: sidebar + top bar + user menu + mobile drawer. The layout only depends on
   `getSession()` (`src/lib/auth.ts`), and `src/middleware.ts` guards `/dashboard/*` once you set
   `AUTH_REQUIRED=true`. Plug in Auth.js, Clerk, Supabase Auth or Cognito without touching pages.
+  The guard redirects to `/login?next=<path>`; `safeNextPath()` only honors same-origin paths,
+  so the login flow can't be turned into an open redirect.
 - **KPI cards** and **charts** (area + bar) using shadcn's chart wrapper around Recharts.
 - **Customers data table**: search, status filter, column sorting and pagination. The logic is a pure
   function (`queryCustomers`) so it is unit-tested and easy to move server-side.

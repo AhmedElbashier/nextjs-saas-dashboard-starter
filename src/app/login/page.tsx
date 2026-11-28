@@ -4,11 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { safeNextPath } from "@/lib/auth";
 
 export const metadata = { title: "Sign in" };
 
 /** UI only. Point the form at your auth provider (Auth.js, Clerk, Supabase, Cognito…). */
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  // middleware.ts sends anonymous users here with ?next=<original path>; only same-origin paths are honored.
+  const next = safeNextPath((await searchParams).next);
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-muted/30 p-4">
       <Brand />
@@ -28,7 +36,7 @@ export default function LoginPage() {
           </div>
         </CardContent>
         <CardFooter className="flex-col gap-2">
-          <Button className="w-full" render={<Link href="/dashboard" />}>
+          <Button className="w-full" render={<Link href={next} />}>
             Continue to demo
           </Button>
         </CardFooter>

@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-
-const SESSION_COOKIE = "session";
+import { SESSION_COOKIE } from "@/lib/auth";
 
 /**
  * Route guard. Disabled by default so the demo runs without an identity provider.
@@ -11,7 +10,8 @@ export function middleware(req: NextRequest) {
   if (req.cookies.get(SESSION_COOKIE)) return NextResponse.next();
   const url = req.nextUrl.clone();
   url.pathname = "/login";
-  url.searchParams.set("next", req.nextUrl.pathname);
+  url.search = "";
+  url.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
   return NextResponse.redirect(url);
 }
 
