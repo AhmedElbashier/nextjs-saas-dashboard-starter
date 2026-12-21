@@ -31,6 +31,41 @@ describe("queryCustomers", () => {
     expect(queryCustomers(rows, { ...DEFAULT_QUERY, search: "cus_0001" }).rows[0].id).toBe("cus_0001");
   });
 
+  it("matches uppercase customer ids case-insensitively", () => {
+    const mixedCase = {
+      ...rows[0],
+      id: "CUS-0001",
+      name: "Upper Id Co",
+      email: "upper-id@example.com",
+    };
+    const withUpperId = [mixedCase, ...rows.slice(1)];
+
+    expect(
+      queryCustomers(withUpperId, { ...DEFAULT_QUERY, search: "cus-0001", pageSize: 100 }).rows.map((c) => c.id),
+    ).toContain("CUS-0001");
+    expect(
+      queryCustomers(withUpperId, { ...DEFAULT_QUERY, search: "CUS-0001", pageSize: 100 }).rows.map((c) => c.id),
+    ).toContain("CUS-0001");
+  });
+
+  it("sanitizes invalid pageSize values", () => {
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, pageSize: 0 }).rows).toHaveLength(DEFAULT_QUERY.pageSize);
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, pageSize: -5 }).pageCount).toBe(
+      queryCustomers(rows, { ...DEFAULT_QUERY, pageSize: DEFAULT_QUERY.pageSize }).pageCount,
+    );
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, pageSize: Number.NaN }).rows).toHaveLength(DEFAULT_QUERY.pageSize);
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, pageSize: Number.POSITIVE_INFINITY }).rows).toHaveLength(
+      DEFAULT_QUERY.pageSize,
+    );
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, pageSize: 10.9, page: 1 }).rows).toHaveLength(10);
+  });
+
+  it("sanitizes invalid page values", () => {
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, page: Number.NaN }).page).toBe(1);
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, page: 2.9, pageSize: 10 }).page).toBe(2);
+    expect(queryCustomers(rows, { ...DEFAULT_QUERY, page: Number.POSITIVE_INFINITY }).page).toBe(1);
+  });
+
   it("returns an empty single page when nothing matches", () => {
     const r = queryCustomers(rows, { ...DEFAULT_QUERY, search: "zzz-no-match" });
     expect(r.rows).toEqual([]);
