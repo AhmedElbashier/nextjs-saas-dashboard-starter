@@ -27,7 +27,10 @@ export function queryCustomers(rows: Customer[], q: TableQuery) {
   const filtered = rows.filter(
     (r) =>
       (q.status === "all" || r.status === q.status) &&
-      (!term || r.name.toLowerCase().includes(term) || r.email.toLowerCase().includes(term) || r.id.includes(term)),
+      (!term ||
+        r.name.toLowerCase().includes(term) ||
+        r.email.toLowerCase().includes(term) ||
+        r.id.toLowerCase().includes(term)),
   );
 
   const dir = q.sortDir === "asc" ? 1 : -1;
@@ -38,11 +41,14 @@ export function queryCustomers(rows: Customer[], q: TableQuery) {
     return String(av).localeCompare(String(bv)) * dir;
   });
 
+  const pageSize =
+    Number.isFinite(q.pageSize) && q.pageSize >= 1 ? Math.floor(q.pageSize) : DEFAULT_QUERY.pageSize;
   const total = sorted.length;
-  const pageCount = Math.max(1, Math.ceil(total / q.pageSize));
-  const page = Math.min(Math.max(1, q.page), pageCount);
-  const start = (page - 1) * q.pageSize;
-  return { rows: sorted.slice(start, start + q.pageSize), total, page, pageCount };
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const rawPage = Number.isFinite(q.page) ? Math.floor(q.page) : 1;
+  const page = Math.min(Math.max(1, rawPage), pageCount);
+  const start = (page - 1) * pageSize;
+  return { rows: sorted.slice(start, start + pageSize), total, page, pageCount };
 }
 
 export function toggleSort(q: TableQuery, key: SortKey): TableQuery {
