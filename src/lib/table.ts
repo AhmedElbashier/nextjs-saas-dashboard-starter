@@ -62,3 +62,15 @@ export function formatValue(value: number, format: "currency" | "number" | "perc
   if (format === "percent") return `${value}%`;
   return new Intl.NumberFormat("en-US").format(value);
 }
+
+const axisCurrency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** Compact Y-axis labels: $0, $250, $1.5K, $1.2M. */
+export function formatAxisCurrency(value: number) {
+  return axisCurrency.format(value);
+}

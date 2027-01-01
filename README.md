@@ -24,7 +24,8 @@ A clean admin-dashboard starting point for SaaS products, built with **Next.js 1
   `AUTH_REQUIRED=true`. Plug in Auth.js, Clerk, Supabase Auth or Cognito without touching pages.
   The guard redirects to `/login?next=<path>`; `safeNextPath()` only honors same-origin paths,
   so the login flow can't be turned into an open redirect.
-- **KPI cards** and **charts** (area + bar) using shadcn's chart wrapper around Recharts.
+- **KPI cards** and **charts** (area + bar) using shadcn's chart wrapper around Recharts. Chart axes
+  use compact USD labels (`formatAxisCurrency`), from `$250` to `$1.5K` and `$1.2M`.
 - **Customers data table**: search, status filter, column sorting and pagination. The logic is a pure
   function (`queryCustomers`) so it is unit-tested and easy to move server-side.
 - **Login** and **Settings** screens (UI only).

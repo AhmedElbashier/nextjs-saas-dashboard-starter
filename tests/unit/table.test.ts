@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateCustomers } from "@/lib/sample-data";
-import { DEFAULT_QUERY, formatValue, queryCustomers, toggleSort } from "@/lib/table";
+import { DEFAULT_QUERY, formatAxisCurrency, formatValue, queryCustomers, toggleSort } from "@/lib/table";
 
 const rows = generateCustomers(48, 42);
 
@@ -95,5 +95,24 @@ describe("formatValue", () => {
     expect(formatValue(12345, "currency")).toBe("$12,345");
     expect(formatValue(12345, "number")).toBe("12,345");
     expect(formatValue(4.2, "percent")).toBe("4.2%");
+  });
+});
+
+describe("formatAxisCurrency", () => {
+  it.each([
+    [0, "$0"],
+    [29, "$29"],
+    [250, "$250"],
+    [999, "$999"],
+    [1000, "$1K"],
+    [1500, "$1.5K"],
+    [25500, "$25.5K"],
+    [100000, "$100K"],
+    [1200000, "$1.2M"],
+    [2500000000, "$2.5B"],
+    [-250, "-$250"],
+    [-1500, "-$1.5K"],
+  ])("formats chart tick %s as %s", (value, expected) => {
+    expect(formatAxisCurrency(value)).toBe(expected);
   });
 });
